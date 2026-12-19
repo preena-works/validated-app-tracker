@@ -404,7 +404,7 @@ function resetWeekForm(next){
 }
 
 /* ---------- analyse an idea ---------- */
-let sample=null,sLimits=null,IDEAS=[],shownIdea=null,searching=null;
+let ideaCache=false,sample=null,sLimits=null,IDEAS=[],shownIdea=null,searching=null;
 const CHKEYS=CH.map(c=>c[0]);
 const clip=(v,n)=>String(v??"").replace(/\s+/g," ").trim().slice(0,n);
 const f15=v=>Math.min(5,Math.max(1,Math.round(num(v))||3));
@@ -429,6 +429,7 @@ function renderFind(){
  const have=x.candidateId&&C.get(x.candidateId);
  const rows=CH.map(([k,l])=>{const used=x.comparables.filter(c=>c.channels.includes(k)).length,g=gapSet.get(k);return {k,l,used,g}}).sort((a,b)=>(b.g?1:0)-(a.g?1:0)||(b.g?fitAvg(b.g):0)-(a.g?fitAvg(a.g):0)||b.used-a.used);
  out.innerHTML=`<div class="verdict ${esc(x.verdict)}"><p class="muted small" style="margin:0">${esc(x.idea)}</p><div class="v" style="margin-top:8px">${esc(VERD[x.verdict])}</div>${x.verdictWhy?`<p>${esc(x.verdictWhy)}</p>`:""}${x.summary?`<p class="muted">${esc(x.summary)}</p>`:""}
+ <p class="small" style="font-weight:600;color:${x._pending||ideaCache?"var(--bad)":"var(--ok)"}">${x._pending?"Not saved yet: this result is only in this browser. Keep the page open; if this stays, open the tracker in Chrome or the Claude app and run it there.":ideaCache?"Showing a copy kept in this browser; the server has not confirmed it yet.":"Saved to your tracker."}</p>
  <div class="acts" style="margin-top:14px">${have?`<a class="pill" style="padding:10px 16px;text-decoration:none" href="#c-${esc(have.id)}">Open candidate</a>`:`<button type="button" class="pri" id="saveIdea"${db&&canWrite?"":" disabled"}>Save as candidate</button>`}<button type="button" class="dang" id="delIdea">Delete analysis</button></div></div>
  <div class="blk"><h3>Similar apps already making money</h3>${x.comparables.length?`<div class="cmp">${x.comparables.map(c=>`<div><b>${c.url?`<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)}</a>`:esc(c.name)}</b><div class="meta"><span><span class="pill ${esc(c.confidence)}">${esc(CONF[c.confidence])}</span> ${esc(c.revenue||"No revenue found")}</span></div>${c.what?`<p>${esc(c.what)}</p>`:""}${c.sourceUrl?`<p class="small"><a href="${esc(c.sourceUrl)}" target="_blank" rel="noopener">${esc(c.sourceTitle||"Source")}</a></p>`:`<p class="small muted">No source link: treat as estimated</p>`}</div>`).join("")}</div>`:`<p class="muted">No paying comparables found. That is a warning sign: the market may not be validated.</p>`}</div>
  <div class="blk"><h3>Market opportunity: channel map</h3><p class="muted small" style="margin-bottom:8px">Bars show how many of the ${x.comparables.length} similar apps use each channel. Gaps are open channels, with their fit for you out of 5.</p><div class="cmap">${rows.map(r=>`<div class="cm${r.g?" gap":""}"><span>${esc(r.l)}${STRONG[r.k]?` <span class="tag">strength</span>`:""}</span><div class="tr"><i style="width:${Math.round(r.used/n*100)}%"></i></div><span class="small" style="text-align:right">${r.g?`<b class="g">Gap ${fitAvg(r.g).toFixed(1)}</b>`:r.used+" of "+x.comparables.length}</span>${r.g&&r.g.why?`<div class="why">${esc(r.g.why)}</div>`:""}</div>`).join("")}</div></div>
@@ -467,7 +468,7 @@ Answer with ONLY one JSON object, no other text:
   if(!x)throw {code:"bad_format",message:"The answer could not be read as an analysis."};
   if(!web)x.comparables.forEach(c=>{if(c.confidence==="verified")c.confidence="estimated"});
   x.idea=clip(idea,600);x.sources=(r.sources||[]).map(s=>({url:safeUrl(s.url),title:clip(s.title,120)})).filter(s=>s.url).slice(0,30);x.web=web;x.at=Date.now();
-  const ref=db.collection("ideas").doc();await ref.set(x);shownIdea=ref.id;if(!IDEAS.some(i=>i.id===ref.id))IDEAS.unshift({...x,id:ref.id});$("#ff-q").value="";
+  const ref=db.collection("ideas").doc();await Promise.race([ref.set(x),new Promise((_,j)=>setTimeout(()=>j({code:"save_timeout",message:"The result could not be saved to your tracker within 20 seconds"}),20000))]);shownIdea=ref.id;if(!IDEAS.some(i=>i.id===ref.id))IDEAS.unshift({...x,id:ref.id});$("#ff-q").value="";
  }catch(err){
   const stopped=err?.name==="AbortError"||err?.code==="aborted"||ctrl.signal.aborted;
   $("#findMsg").textContent=stopped?"Analysis stopped.":err?.code==="rate_limited"?"Limit reached for now. Try again later.":err?.code==="not_granted"?"Claude was not allowed. Allow access when asked, then try again.":"Analysis failed: "+(err?.message||err?.code||"error")+". The details are saved so it can be fixed.";
@@ -525,7 +526,7 @@ async function start(h){
  try{db=await window.claude?.use?.("db")}catch(e){db=null}
  window.claude?.use?.("sample").then(sm=>{sample=sm;return sm?sm.limits():null}).then(l=>{sLimits=l||null;if(!curId)renderFind()}).catch(()=>{sample=null;if(!curId)renderFind()});
  if(!db){clearTimeout(to);cLoaded=true;renderList();return}
- db.collection("ideas").onSnapshot(s=>{IDEAS=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>b.at-a.at);if(!shownIdea||!IDEAS.some(x=>x.id===shownIdea))shownIdea=(IDEAS.find(x=>x.status!=="failed")||IDEAS[0])?.id||null;if(!curId&&!searching)renderFind()},()=>{});
+ db.collection("ideas").onSnapshot(s=>{ideaCache=s.metadata.fromCache;IDEAS=s.docs.map(d=>({...d.data(),id:d.id,_pending:d.metadata.hasPendingWrites})).sort((a,b)=>b.at-a.at);if(!shownIdea||!IDEAS.some(x=>x.id===shownIdea))shownIdea=(IDEAS.find(x=>x.status!=="failed")||IDEAS[0])?.id||null;if(!curId&&!searching)renderFind()},()=>{});
  db.collection("candidates").onSnapshot(s=>{
   const n=new Map();s.docs.forEach(d=>{const c=fill(d.data());c.id=d.id;n.set(d.id,c)});
   if(pendId&&n.has(pendId)&&Object.keys(pend).length)merge(n.get(pendId),clone(pend));
