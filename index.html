@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Validated app tracker</title>
+<meta name="claude:search" content="A private working tool for a six-step method: find an app that already has paying customers, find the distribution channels it is missing, score whether those channels fit, budget the attack, set KPIs and a stop rule. Each candidate gets a channel checklist, fit scores, a budget, KPI targets, a stop-date countdown and a weekly test tracker that computes CAC, conversion and payback and flags misses in red. An Analyse an idea panel asks Claude to search the web, starting from Starter Story, for similar apps with reported revenue, then shows a verdict, a channel map of gaps and fit, and saves the idea as a candidate. Calm deep-green header and white working sections.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1513);--ink:light-dark(#10201c,#e6eeea);--mute:light-dark(#566861,#9db0a8);--line:light-dark(#dbe4df,#25352f);--soft:light-dark(#f3f7f4,#111e1a);--g:#00463c;--g2:light-dark(#00463c,#7fd3b9);--lime:#e6f5c8;--bad:light-dark(#c63a24,#ff7b66);--badbg:light-dark(#fde9e5,#3a1c17);--ok:light-dark(#17724c,#86dcae)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:700;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}
+h2{font-size:clamp(22px,3vw,28px)}
+h3{font-size:18px}
+a{color:inherit}
+p{margin:0}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.top{background:var(--g);color:#fff}
+.top a{color:var(--lime)}
+.kick{color:var(--lime);font-size:15px;margin-bottom:10px}
+.muted{color:var(--mute)}
+.top .muted{color:#b9d3c9}
+.small{font-size:14px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+button.pri{background:var(--g);color:#fff;border-color:var(--g)}
+.top button.pri{background:var(--lime);color:var(--g);border-color:var(--lime)}
+button.dang{color:var(--bad);border-color:currentColor}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #7fb8ff;outline-offset:2px}
+input,select,textarea{font-size:16px;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);width:100%}
+textarea{min-height:88px;resize:vertical;line-height:1.5}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+label>input,label>select,label>textarea{color:var(--ink)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.g2{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.steps{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
+.steps li{border-top:2px solid var(--lime);padding-top:10px}
+.steps b{display:block;color:var(--lime);font-size:14px;font-weight:600}
+.steps span{display:block;font-size:15px}
+.steps i{display:block;font-style:normal;color:#b9d3c9;font-size:14px;margin-top:2px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.list{display:grid;gap:12px}
+.cand{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;padding:18px;border:1px solid var(--line);border-radius:12px;text-decoration:none;background:var(--bg)}
+.cand:hover{border-color:var(--g2)}
+.cand .sc{font:700 40px/1 "Inter Tight",sans-serif;color:var(--g2);min-width:2.2em;text-align:center}
+.cand .sc small{display:block;font:500 13px Inter,sans-serif;color:var(--mute);margin-top:4px}
+.cand h3{font-size:22px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mute);margin-top:4px}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:13px;font-weight:600;border:1px solid currentColor}
+.pill.verified{color:var(--ok)}.pill.estimated{color:#b07d00}.pill.none{color:var(--mute)}
+.strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:10px;max-width:420px}
+.strip span{height:8px;border-radius:4px;border:1px solid var(--g2)}
+.strip .doing{background:linear-gradient(90deg,var(--g2) 50%,transparent 50%)}
+.strip .done{background:var(--g2)}
+.top .strip span{border-color:var(--lime)}.top .strip .done{background:var(--lime)}.top .strip .doing{background:linear-gradient(90deg,var(--lime) 50%,transparent 50%)}
+.hd{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-end;margin-top:14px}
+.big{font:700 clamp(48px,8vw,72px)/1 "Inter Tight",sans-serif;color:var(--lime)}
+.big small{font:500 15px Inter,sans-serif;color:#b9d3c9;display:block;margin-top:6px}
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin-top:22px}
+.parts div{font-size:14px;color:#cfe3da}
+.parts b{display:block;color:#fff;font-size:15px}
+.parts .track{height:6px;background:rgba(255,255,255,.18);border-radius:3px;margin:6px 0 4px}
+.parts .track i{display:block;height:100%;background:var(--lime);border-radius:3px}
+.count{margin-top:18px;font-size:17px;color:#fff}
+.count b{color:var(--lime)}
+.count.bad b{color:#ffb3a6}
+.nav{display:flex;gap:8px;margin-top:22px;overflow-x:auto;padding-bottom:4px}
+.nav a{flex:none;padding:10px 14px;border-radius:99px;border:1px solid rgba(230,245,200,.45);text-decoration:none;font-size:14px}
+section.alt{background:var(--soft)}
+.sh{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start;margin-bottom:20px}
+.sn{color:var(--g2);font-weight:600;font-size:14px;margin-bottom:6px}
+.sh h2 span{display:block;font:500 17px/1.4 Inter,sans-serif;color:var(--mute);margin-top:6px;max-width:60ch}
+.sh label{min-width:170px}
+.links{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;font-weight:600;color:var(--mute)}
+.scroll{overflow-x:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.seg label{display:block;padding:10px 12px;font-size:14px;color:var(--ink);cursor:pointer;border-left:1px solid var(--line);white-space:nowrap}
+.seg label:first-of-type{border-left:0}
+.seg input:checked+label{background:var(--g);color:#fff}
+.seg input:checked+label.gap{background:var(--bad);color:#fff}
+.seg input:focus-visible+label{outline:3px solid #7fb8ff;outline-offset:-3px}
+.chrow{display:grid;grid-template-columns:minmax(0,1.2fr) auto minmax(0,1.4fr);gap:10px 16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.chrow .n{font-weight:600}
+.fitrow{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(84px,.5fr)) 64px;gap:10px;align-items:end;padding:14px 0;border-bottom:1px solid var(--line)}
+.fitrow .avg{font:700 26px/1 "Inter Tight",sans-serif;color:var(--g2);text-align:right;padding-bottom:8px}
+.fitrow .nt{grid-column:1/-1;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.fitrow .nt input[type=text]{flex:1 1 260px}
+.chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px}
+.chk input{width:22px;min-height:22px;height:22px}
+.tag{font-size:13px;color:var(--ok);font-weight:600}
+.excl{opacity:.6}
+.fig{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px;margin-top:20px}
+.fig div{border-top:2px solid var(--g2);padding-top:8px}
+.fig b{display:block;font:700 30px/1.1 "Inter Tight",sans-serif}
+.fig span{font-size:14px;color:var(--mute)}
+.fig .bad{border-color:var(--bad)}.fig .bad b{color:var(--bad)}
+.alert{margin-top:18px;padding:14px 16px;border-radius:10px;background:var(--badbg);color:var(--bad);font-weight:600}
+.alert ul{margin:6px 0 0;padding-left:20px;font-weight:500}
+.good{margin-top:18px;padding:14px 16px;border-radius:10px;background:var(--soft);color:var(--ok);font-weight:600}
+td.bad{color:var(--bad);font-weight:700;background:var(--badbg)}
+td.num,th.num{text-align:right;white-space:nowrap}
+.status{position:fixed;right:16px;bottom:16px;padding:8px 14px;border-radius:99px;background:var(--g);color:#fff;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.status.on{opacity:1}.status.err{background:var(--bad)}
+.empty{padding:40px 0;max-width:60ch}
+.res{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 18px;align-items:start;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.res h3 a{text-decoration:none}.res h3 a:hover{text-decoration:underline}
+.res p{margin-top:6px}.res .why{color:var(--mute);font-size:15px}
+.res .acts{justify-content:flex-end}
+.verdict{margin-top:18px;padding:20px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.verdict .v{font:700 clamp(28px,4vw,40px)/1.05 "Inter Tight",sans-serif}
+.verdict.build .v{color:var(--ok)}.verdict.maybe .v{color:#b07d00}.verdict.skip .v{color:var(--bad)}
+.verdict p{margin-top:8px;max-width:75ch}
+.blk{margin-top:28px}.blk>h3{margin-bottom:10px}
+.cmp{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.cmp>div{padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.cmp p{font-size:15px;margin-top:6px}
+.cmap{display:grid;gap:2px}
+.cm{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 5.5em;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.cm .tr{height:10px;background:var(--line);border-radius:5px}.cm .tr i{display:block;height:100%;background:var(--g2);border-radius:5px}
+.cm.gap .tr{background:var(--badbg)}
+.cm .why{grid-column:1/-1;font-size:14px;color:var(--mute);margin-top:-4px}
+.cm b.g{color:var(--bad)}
+.lst{margin:0;padding-left:20px}.lst li{margin-bottom:6px}
+@media(max-width:600px){.cm{grid-template-columns:minmax(0,1fr) 5em}.cm .tr{grid-column:1/-1;order:3}}
+.srcs{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-size:14px}
+@media(max-width:700px){.res{grid-template-columns:minmax(0,1fr)}.res .acts{justify-content:flex-start}}
+.note{font-size:14px;color:var(--mute);margin-top:10px}
+.strengths{margin-bottom:14px;font-size:15px}
+form.box{border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:18px;display:grid;gap:14px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:700px){.cand{grid-template-columns:auto minmax(0,1fr)}.cand .go{display:none}.chrow{grid-template-columns:minmax(0,1fr)}.fitrow{grid-template-columns:repeat(3,minmax(0,1fr)) 56px}.fitrow .cn{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+<div id="app"><header class="top band"><div class="wrap"><p class="kick">Copy a market-validated app, win on distribution</p><h1>Validated app tracker</h1><p class="muted" style="margin-top:12px">Loading your candidates</p></div></header></div>
+<div class="status" id="status" role="status" aria-live="polite"></div>
+<script>
+{
+const CH=[["shopify","Shopify App Store / marketplace"],["creators","Paid creators / UGC"],["organic","Organic IG / TikTok"],["communities","Communities (FB groups, forums)"],["seo","SEO / YouTube tutorials"],["leadmag","Free tool lead magnet"],["affiliates","Affiliates"],["ads","Paid ads (Meta / TikTok)"],["cold","Cold email"],["trade","Trade shows"],["ph","Product Hunt"],["b2b","B2B sales"]];
+const STRONG={creators:"Paid creators",organic:"AI image/video content",ads:"AI image/video content",communities:"Jewelry/fashion network",trade:"Jewelry/fashion network",b2b:"Jewelry/fashion network"};
+const STEPS=[
+ ["","Find an app business that already passed market validation (has revenue, customers pay)"],
+ ["","Analyse which distribution channels this app is missing"],
+ ["","Check whether that distribution suits us"],
+ ["","How much capital we need to out-earn the validated app, and how we win"],
+ ["","Plan a measurement standard"],
+ ["","Exit plan: when to stop if it isn't working"]];
+const ST={todo:"Not started",doing:"In progress",done:"Done"};
+const CONF={verified:"Verified",estimated:"Estimated",none:"Not found"};
+const STATE={used:"Used",not:"Not seen",gap:"Gap"};
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=u=>{u=String(u||"").trim();return /^https:\/\/[^\s"'<>]+$/i.test(u)?u:""};
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const money=n=>isFinite(n)?"$"+(Math.abs(n)<100&&n%1?n.toFixed(2):Math.round(n).toLocaleString("en-US")):"–";
+const pct=n=>isFinite(n)?(Math.round(n*1000)/10)+"%":"–";
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const pdate=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||"");return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const fdate=d=>d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+const getp=(o,p)=>p.split(".").reduce((a,k)=>a==null?undefined:a[k],o);
+const setp=(o,p,v)=>{const ks=p.split(".");let a=o;ks.slice(0,-1).forEach(k=>{if(typeof a[k]!=="object"||a[k]===null)a[k]={};a=a[k]});a[ks[ks.length-1]]=v};
+const merge=(a,b)=>{for(const k in b){if(b[k]&&typeof b[k]==="object"&&!Array.isArray(b[k])){if(!a[k]||typeof a[k]!=="object")a[k]={};merge(a[k],b[k])}else a[k]=b[k]}return a};
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+function blank(){
+ const channels={},fit={};
+ CH.forEach(([k])=>{channels[k]={state:"not",note:""};fit[k]={diff:3,auto:3,cost:3,note:"",excluded:false}});
+ fit.cold={diff:1,auto:3,cost:4,note:"Tried, failed (emails land in spam)",excluded:true};
+ return {name:"",url:"",category:"",revenue:"",revConf:"none",source:"",notes:"",watch:"",links:"",
+  steps:{s1:"doing",s2:"todo",s3:"todo",s4:"todo",s5:"todo",s6:"todo"},channels,fit,
+  budget:{creators:0,ads:0,tools:0,hours:0,rate:90,win:""},
+  kpi:{cps:15,trialMin:5,trialGood:10,payback:3,renew:70,price:49,qualityTarget:80,quality:""},
+  stop:{start:"",weeks:6,cap:1500,minPaid:10,cacMult:3,renewMin:50},created:0};
+}
+const fill=d=>merge(blank(),clone(d||{}));
+const fitAvg=f=>(num(f.diff)+num(f.auto)+num(f.cost))/3;
+
+let db=null,C=new Map(),W=[],cLoaded=false,wLoaded=false,curId=null,lastJSON="",pend={},pendId=null,timer=0,busy=false,editWeek=null,hotData={},canWrite=true;
+
+function status(t,err){const s=$("#status");s.textContent=t;s.className="status on"+(err?" err":"");clearTimeout(status.t);if(!err)status.t=setTimeout(()=>s.className="status",1600)}
+
+function weeksOf(id){return W.filter(w=>w.cid===id).sort((a,b)=>num(a.n)-num(b.n)||String(a.date).localeCompare(String(b.date)))}
+function metrics(c,ws){
+ let s=0,su=0,tr=0,pd=0,ch=0;const price=num(c.kpi.price)||1;
+ const rows=ws.map(w=>{s+=num(w.spend);su+=num(w.signups);tr+=num(w.trials);pd+=num(w.paid);ch+=num(w.churn);
+  const cac=pd?s/pd:NaN;
+  return {w,cs:s,csu:su,ctr:tr,cpd:pd,cch:ch,cps:su?s/su:NaN,conv:tr?pd/tr:NaN,cac,payback:cac/price,ret:pd?1-ch/pd:NaN}});
+ return rows;
+}
+function checks(c,r){
+ const k=c.kpi,out=[];
+ out.push({l:"Cost per signup",v:money(r.cps),t:"under "+money(num(k.cps)),ok:isFinite(r.cps)?r.cps<=num(k.cps):null});
+ out.push({l:"Trial to paid",v:pct(r.conv),t:"over "+num(k.trialMin)+"% (good "+num(k.trialGood)+"%)",ok:isFinite(r.conv)?r.conv*100>=num(k.trialMin):null});
+ out.push({l:"CAC payback",v:isFinite(r.payback)?r.payback.toFixed(1)+" mo":"–",t:"under "+num(k.payback)+" months",ok:isFinite(r.payback)?r.payback<=num(k.payback):null});
+ out.push({l:"Retention (month-2 proxy)",v:pct(r.ret),t:"over "+num(k.renew)+"%",ok:isFinite(r.ret)&&r.cch>0?r.ret*100>=num(k.renew):null});
+ if(String(k.quality).trim()!=="")out.push({l:"First-try pass rate",v:num(k.quality)+"%",t:"over "+num(k.qualityTarget)+"%",ok:num(k.quality)>=num(k.qualityTarget)});
+ return out;
+}
+function stopInfo(c){
+ const s=c.stop,st=pdate(s.start);let end=null,days=null;
+ if(st){end=new Date(st);end.setDate(end.getDate()+Math.round(num(s.weeks)*7));const t=pdate(today());days=Math.round((end-t)/864e5)}
+ return {st,end,days};
+}
+function stopHits(c,rows){
+ const s=c.stop,r=rows[rows.length-1],hits=[],{end,days}=stopInfo(c),price=num(c.kpi.price);
+ if(r&&r.cs>=num(s.cap))hits.push("Spend "+money(r.cs)+" has reached the "+money(num(s.cap))+" budget cap.");
+ if(end&&days<0&&(!r||r.cpd<num(s.minPaid)))hits.push("Stop date passed with "+(r?r.cpd:0)+" paying users (rule: at least "+num(s.minPaid)+").");
+ if(r&&isFinite(r.cac)&&r.cac>num(s.cacMult)*price)hits.push("CAC "+money(r.cac)+" is above "+num(s.cacMult)+"× the monthly price ("+money(num(s.cacMult)*price)+").");
+ if(r&&isFinite(r.ret)&&r.cch>0&&r.ret*100<num(s.renewMin))hits.push("Retention "+pct(r.ret)+" is below "+num(s.renewMin)+"%.");
+ return hits;
+}
+function score(c){
+ const v={verified:30,estimated:18,none:5}[c.revConf]??5;
+ const gaps=CH.filter(([k])=>c.channels[k]?.state==="gap"&&!c.fit[k]?.excluded);
+ const g=Math.min(gaps.length,4)*5;
+ const fits=gaps.map(([k])=>fitAvg(c.fit[k])).sort((a,b)=>b-a).slice(0,3);
+ const fa=fits.length?fits.reduce((a,b)=>a+b,0)/fits.length:0,f=fa/5*30;
+ const rows=metrics(c,weeksOf(c.id));let t=0,tl="No test data yet";
+ if(rows.length){const ch=checks(c,rows[rows.length-1]).filter(x=>x.ok!==null);const ok=ch.filter(x=>x.ok).length;t=ch.length?ok/ch.length*20:0;tl=ok+" of "+ch.length+" KPIs on target"}
+ return {total:Math.round(v+g+f+t),parts:[["Validation",v,30,CONF[c.revConf]||"Not found"],["Gap channels",g,20,gaps.length+" open gap"+(gaps.length===1?"":"s")],["Channel fit",Math.round(f),30,fits.length?"Top "+fits.length+" average "+fa.toFixed(1)+" of 5":"No gaps scored"],["Test results",Math.round(t),20,tl]]};
+}
+const strip=c=>'<div class="strip" aria-label="Step status">'+STEPS.map((s,i)=>'<span class="'+esc(c.steps["s"+(i+1)])+'" title="Step '+(i+1)+': '+esc(ST[c.steps["s"+(i+1)]]||"")+'"></span>').join("")+"</div>";
+
+/* ---------- list view ---------- */
+function renderList(){
+ curId=null;lastJSON="";
+ const keep=$("#ff-q")?{q:$("#ff-q").value,n:$("#ff-n").value,ss:$("#ff-ss").checked,msg:$("#findMsg").textContent,f:document.activeElement?.id}:null;
+ const list=[...C.values()].sort((a,b)=>score(b).total-score(a).total);
+ $("#app").innerHTML=`<header class="top band"><div class="wrap"><p class="kick">Copy a market-validated app, win on distribution</p><h1>Validated app tracker</h1>
+ <ol class="steps">${STEPS.map((s,i)=>`<li><b>Step ${i+1}</b><span>${s[1]}</span></li>`).join("")}</ol></div></header>
+ <section class="band alt" id="find"><div class="wrap"><div class="sh"><div><p class="sn">Start here</p><h2>Analyse an idea<span>Describe an app idea. Claude searches the web, starting with Starter Story's public pages, for similar apps that already make money, then shows whether it is worth building, which channels those apps miss and how well the gaps fit your strengths.</span></h2></div></div>
+ <form id="ff" class="g2"><label style="grid-column:1/-1">Your idea<textarea id="ff-q" rows="3" placeholder="For example: an AI tool that turns a phone photo of a handmade candle into styled lifestyle photos for Etsy sellers"></textarea></label>
+ <label>Similar apps to look for<select id="ff-n"><option>4</option><option selected>6</option><option>8</option></select></label>
+ <label class="chk" style="align-self:end;min-height:44px"><input type="checkbox" id="ff-ss" checked>Start from Starter Story</label>
+ <div class="acts" style="grid-column:1/-1"><button class="pri" type="submit" id="ff-go">Analyse</button><button type="button" id="ff-stop" hidden>Stop</button><select id="ff-past" aria-label="Past analyses" style="width:auto;max-width:100%" hidden></select></div></form>
+ <p class="note" id="findMsg" aria-live="polite"></p><div id="findOut"></div></div></section>
+ <main class="band"><div class="wrap"><div class="bar"><h2>Candidates</h2>${canWrite&&db?'<button class="pri" id="addBtn">Add a candidate</button>':""}</div>
+ <form class="box" id="newf" hidden><h3>New candidate</h3><div class="grid"><label>App or business name<input id="nf-name" required autocomplete="off"></label><label>Website<input id="nf-url" placeholder="https://"></label><label>Category<input id="nf-cat"></label></div><div class="acts"><button class="pri" type="submit">Create</button><button type="button" id="nf-cancel">Cancel</button></div></form>
+ <div class="list" id="cards">${list.length?list.map(c=>{const sc=score(c);return `<a class="cand" href="#c-${esc(c.id)}"><div class="sc">${sc.total}<small>of 100</small></div><div><h3>${esc(c.name||"Untitled")}</h3><div class="meta">${c.url?`<span>${esc(c.url.replace(/^https?:\/\//,""))}</span>`:""}${c.category?`<span>${esc(c.category)}</span>`:""}<span><span class="pill ${esc(c.revConf)}">${esc(CONF[c.revConf]||"Not found")}</span> ${esc(c.revenue)}</span></div>${strip(c)}</div><span class="go muted small">Open</span></a>`}).join(""):`<div class="empty"><h3>No candidates yet</h3><p class="muted" style="margin-top:8px">Add an app that already has paying customers. Each one gets the six steps, a channel checklist and a weekly test tracker.</p></div>`}</div>
+ ${db?"":`<p class="note">Saving is not available in this view. Open the page on claude.ai while signed in to load and save candidates.</p>`}</div></main>`;
+ const nf=$("#newf");
+ $("#addBtn")?.addEventListener("click",()=>{nf.hidden=false;$("#nf-name").focus()});
+ $("#nf-cancel")?.addEventListener("click",()=>{nf.hidden=true;nf.reset()});
+ nf.addEventListener("submit",createCand);
+ if(keep){$("#ff-q").value=keep.q;$("#ff-n").value=keep.n;$("#ff-ss").checked=keep.ss;if(keep.f)document.getElementById(keep.f)?.focus()}
+ renderFind();
+ if(keep&&searching){$("#findMsg").textContent=keep.msg;$("#ff-go").disabled=true;$("#ff-stop").hidden=false}
+ if(hotData.ff){for(const k in hotData.ff){const e=document.getElementById(k);if(e){if(e.type==="checkbox")e.checked=hotData.ff[k];else e.value=hotData.ff[k]}}hotData.ff=null}
+ if(hotData.nf){for(const k in hotData.nf){const e=document.getElementById(k);if(e)e.value=hotData.nf[k]}if(Object.values(hotData.nf).some(v=>v))nf.hidden=false;hotData.nf=null}
+}
+async function createCand(e){
+ e.preventDefault();const name=$("#nf-name").value.trim();if(!name||!db)return;
+ const id=(name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,30)||"app")+"-"+Math.random().toString(36).slice(2,6);
+ const c=blank();c.name=name;c.url=$("#nf-url").value.trim();c.category=$("#nf-cat").value.trim();c.created=Date.now();
+ try{await db.doc("candidates/"+id).set(c);location.hash="c-"+id}catch(err){status("Not saved: "+(err?.message||err?.code||"error"),true)}
+}
+
+/* ---------- detail view ---------- */
+const inp=(k,label,v,type="text",extra="")=>`<label>${label}<input id="f-${k.replace(/\./g,"-")}" data-k="${k}" type="${type}" value="${esc(v)}" ${type==="number"?'inputmode="decimal" step="any"':""} ${extra}></label>`;
+const ta=(k,label,v,extra="")=>`<label>${label}<textarea id="f-${k.replace(/\./g,"-")}" data-k="${k}" ${extra}>${esc(v)}</textarea></label>`;
+const sel=(k,label,v,opts)=>`<label>${label}<select id="f-${k.replace(/\./g,"-")}" data-k="${k}">${Object.entries(opts).map(([a,b])=>`<option value="${a}"${String(v)===a?" selected":""}>${esc(b)}</option>`).join("")}</select></label>`;
+const sect=(i,alt,body)=>`<section class="band${alt?" alt":""}" id="s${i}"><div class="wrap"><div class="sh"><div><p class="sn">Step ${i}</p><h2>${STEPS[i-1][1]}</h2></div>${sel("steps.s"+i,"Status",curC().steps["s"+i],ST)}</div>${body}</div></section>`;
+const curC=()=>C.get(curId);
+
+function renderDetail(id){
+ const c=C.get(id);
+ if(!c){$("#app").innerHTML=`<header class="top band"><div class="wrap"><a href="#">All candidates</a><h1 style="margin-top:14px">Not found</h1><p class="muted" style="margin-top:10px">This candidate was deleted or has not loaded yet.</p></div></header>`;return}
+ curId=id;lastJSON=JSON.stringify(c);
+ const links=String(c.links||"").split("\n").map(l=>{const p=l.split("|");const u=safeUrl(p[p.length-1]);return u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(p.length>1?p[0].trim():u)}</a>`:""}).join("");
+ $("#app").innerHTML=`<header class="top band"><div class="wrap"><a href="#">All candidates</a>
+ <div class="hd"><div><h1 id="hName">${esc(c.name||"Untitled")}</h1><p class="muted" style="margin-top:8px">${[c.url&&esc(c.url.replace(/^https?:\/\//,"")),c.category&&esc(c.category)].filter(Boolean).join(" · ")}</p><div id="hStrip">${strip(c)}</div></div><div class="big"><span id="hScore">0</span><small>overall score of 100</small></div></div>
+ <div class="parts" id="hParts"></div><p class="count" id="hCount"></p>
+ <nav class="nav" aria-label="Sections">${STEPS.map((s,i)=>`<a href="#c-${esc(id)}" data-go="s${i+1}">Step ${i+1}</a>`).join("")}<a href="#c-${esc(id)}" data-go="tracker">Weekly tracker</a></nav></div></header>
+ ${sect(1,0,`<div class="grid">${inp("name","Name",c.name)}${inp("url","Website",c.url,"url")}${inp("category","Category",c.category)}</div>
+  <div class="grid" style="margin-top:14px">${inp("revenue","Revenue signal",c.revenue)}${sel("revConf","Confidence",c.revConf,CONF)}${inp("source","Source link",c.source,"url")}</div>
+  <div class="g2" style="margin-top:14px">${ta("notes","Validation evidence",c.notes,'rows="5"')}${ta("watch","Competitors to watch",c.watch,'rows="5"')}</div>
+  <div style="margin-top:14px">${ta("links","Research links, one per line: label | https://...",c.links,'rows="3"')}<div class="links" id="linkOut">${links}</div></div>
+  ${c.source&&safeUrl(c.source)?`<p class="note">Source: <a href="${esc(safeUrl(c.source))}" target="_blank" rel="noopener">${esc(c.source)}</a></p>`:""}
+  <div class="acts" style="margin-top:22px"><button type="button" class="dang" id="delC">Delete this candidate</button></div>`)}
+ ${sect(2,1,`<p class="muted" style="margin-bottom:10px">Mark what the validated app (and its competitors) already use. A gap is a channel nobody is working that we could own.</p><div id="chList">${CH.map(([k,l])=>{const s=c.channels[k]||{};return `<div class="chrow"><span class="n">${l}</span><div class="seg" role="radiogroup" aria-label="${l}">${Object.entries(STATE).map(([v,t])=>`<input type="radio" name="ch-${k}" id="ch-${k}-${v}" value="${v}" data-k="channels.${k}.state"${s.state===v?" checked":""}><label for="ch-${k}-${v}"${v==="gap"?' class="gap"':""}>${t}</label>`).join("")}</div><input type="text" id="f-channels-${k}-note" data-k="channels.${k}.note" value="${esc(s.note)}" placeholder="What we saw" aria-label="${l} note"></div>`}).join("")}</div>`)}
+ ${sect(3,0,`<p class="strengths">Your strengths: <b>paid creators</b>, <b>AI image/video content</b>, <b>jewelry/fashion network</b>.</p><p class="muted small" style="margin-bottom:6px">Score each gap channel 1 to 5, where 5 is best for us: easy to do, fully automatable, cheap to start.</p><div id="fitList"></div><p class="good" id="fitSum" style="color:var(--ink)"></p>`)}
+ ${sect(4,1,`<div class="grid">${inp("budget.creators","Creator fees ($)",c.budget.creators,"number")}${inp("budget.ads","Ad spend ($)",c.budget.ads,"number")}${inp("budget.tools","Tools ($)",c.budget.tools,"number")}${inp("budget.hours","Your hours",c.budget.hours,"number")}${inp("budget.rate","Your rate ($/hr)",c.budget.rate,"number")}</div>
+  <div class="fig" id="budFig"></div>
+  <div style="margin-top:22px">${ta("budget.win","How we win",c.budget.win,'rows="7"')}</div>`)}
+ ${sect(5,0,`<div class="grid">${inp("kpi.cps","Cost per signup, max ($)",c.kpi.cps,"number")}${inp("kpi.trialMin","Trial to paid, min (%)",c.kpi.trialMin,"number")}${inp("kpi.trialGood","Trial to paid, good (%)",c.kpi.trialGood,"number")}${inp("kpi.payback","CAC payback, max (months)",c.kpi.payback,"number")}${inp("kpi.renew","Month-2 renewal, min (%)",c.kpi.renew,"number")}${inp("kpi.price","Our monthly price ($)",c.kpi.price,"number")}</div>
+  <h3 style="margin-top:24px">Quality, optional</h3><div class="grid" style="margin-top:10px">${inp("kpi.qualityTarget","First-try pass rate target (%)",c.kpi.qualityTarget,"number")}${inp("kpi.quality","First-try pass rate now (%)",c.kpi.quality,"number",'placeholder="Leave blank to skip"')}</div>
+  <div class="fig" id="kpiFig"></div>`)}
+ ${sect(6,1,`<div class="grid">${inp("stop.start","Test start date",c.stop.start,"date")}${inp("stop.weeks","Test length (weeks)",c.stop.weeks,"number")}${inp("stop.cap","Budget cap ($)",c.stop.cap,"number")}${inp("stop.minPaid","Stop if paying users below",c.stop.minPaid,"number")}${inp("stop.cacMult","Stop if CAC above × monthly price",c.stop.cacMult,"number")}${inp("stop.renewMin","Stop if month-2 renewal below (%)",c.stop.renewMin,"number")}</div>
+  <div class="fig" id="stopFig"></div><div id="stopOut"></div>`)}
+ <section class="band" id="tracker"><div class="wrap"><div class="sh"><div><p class="sn">Test</p><h2>Weekly tracker<span>Enter each week's numbers. Cost per signup is for that week; conversion, CAC, payback and retention run cumulative from week 1. Red means below target.</span></h2></div></div>
+  <form class="box" id="wkf"><h3 id="wkTitle">Add a week</h3><div class="grid">
+  <label>Week<input id="wk-n" type="number" inputmode="numeric" min="1"></label><label>Week starting<input id="wk-date" type="date"></label><label>Spend ($)<input id="wk-spend" type="number" step="any" inputmode="decimal"></label><label>Signups<input id="wk-signups" type="number" inputmode="numeric"></label><label>Trials started<input id="wk-trials" type="number" inputmode="numeric"></label><label>New paid users<input id="wk-paid" type="number" inputmode="numeric"></label><label>Cancelled (churn)<input id="wk-churn" type="number" inputmode="numeric"></label><label>Note<input id="wk-note" type="text"></label></div>
+  <div class="acts"><button class="pri" type="submit" id="wkSave">Save week</button><button type="button" id="wkCancel" hidden>Cancel edit</button></div></form>
+  <div class="scroll" id="wkTable"></div><div id="wkAlert"></div></div></section>`;
+ resetWeekForm();
+ if(hotData.wk){for(const k in hotData.wk){const e=document.getElementById(k);if(e&&hotData.wk[k]!=="")e.value=hotData.wk[k]}hotData.wk=null}
+ renderFit();refresh();
+}
+
+function renderFit(){
+ const c=curC(),el=$("#fitList");if(!c||!el)return;
+ const gaps=CH.filter(([k])=>c.channels[k]?.state==="gap");
+ const o=v=>[1,2,3,4,5].map(n=>`<option${num(v)===n?" selected":""}>${n}</option>`).join("");
+ el.innerHTML=gaps.length?gaps.map(([k,l])=>{const f=c.fit[k];return `<div class="fitrow${f.excluded?" excl":""}"><div class="cn"><b>${l}</b>${STRONG[k]?`<div class="tag">Matches a strength: ${STRONG[k]}</div>`:""}</div>
+ <label>Ease<select id="f-fit-${k}-diff" data-k="fit.${k}.diff">${o(f.diff)}</select></label><label>Automatable<select id="f-fit-${k}-auto" data-k="fit.${k}.auto">${o(f.auto)}</select></label><label>Low start cost<select id="f-fit-${k}-cost" data-k="fit.${k}.cost">${o(f.cost)}</select></label><div class="avg" id="avg-${k}">${f.excluded?"Out":fitAvg(f).toFixed(1)}</div>
+ <div class="nt"><input type="text" id="f-fit-${k}-note" data-k="fit.${k}.note" value="${esc(f.note)}" placeholder="Why this score" aria-label="${l} fit note"><label class="chk"><input type="checkbox" id="f-fit-${k}-excluded" data-k="fit.${k}.excluded"${f.excluded?" checked":""}>Excluded</label></div></div>`}).join(""):`<p class="muted">No gap channels yet. Mark gaps in step 2 and they appear here.</p>`;
+ const cold=c.channels.cold?.state!=="gap"&&c.fit.cold?.excluded?`<p class="note">Cold email: ${esc(c.fit.cold.note)}</p>`:"";
+ el.insertAdjacentHTML("beforeend",cold);
+}
+
+function refresh(){
+ const c=curC();if(!c)return;
+ const sc=score(c);
+ $("#hScore").textContent=sc.total;
+ $("#hParts").innerHTML=sc.parts.map(p=>`<div><b>${esc(p[0])} ${p[1]} / ${p[2]}</b><div class="track"><i style="width:${Math.round(p[1]/p[2]*100)}%"></i></div>${esc(p[3])}</div>`).join("");
+ $("#hStrip").innerHTML=strip(c);
+ $("#hName").textContent=c.name||"Untitled";
+ const {end,days}=stopInfo(c),hc=$("#hCount");
+ hc.className="count"+(end&&days<0?" bad":"");
+ hc.innerHTML=end?(days>=0?`Test ends <b>${esc(fdate(end))}</b>, <b>${days} day${days===1?"":"s"} left</b>`:`Stop date <b>${esc(fdate(end))}</b> passed <b>${-days} day${days===-1?"":"s"} ago</b>: decide go or stop`):`Test not started. Set a start date in step 6 to begin the countdown.`;
+ // fit
+ CH.forEach(([k])=>{const a=$("#avg-"+k);if(a)a.textContent=c.fit[k].excluded?"Out":fitAvg(c.fit[k]).toFixed(1)});
+ const ranked=CH.filter(([k])=>c.channels[k]?.state==="gap"&&!c.fit[k].excluded).map(([k,l])=>[l,fitAvg(c.fit[k])]).sort((a,b)=>b[1]-a[1]);
+ $("#fitSum").textContent=ranked.length?"Best fits: "+ranked.map(r=>r[0]+" "+r[1].toFixed(1)).join(", "):"";
+ $("#fitSum").hidden=!ranked.length;
+ // budget
+ const b=c.budget,cash=num(b.creators)+num(b.ads)+num(b.tools),time=num(b.hours)*num(b.rate),price=num(c.kpi.price),cap=num(c.stop.cap);
+ $("#budFig").innerHTML=`<div${cash>cap&&cap?' class="bad"':""}><b>${money(cash)}</b><span>Cash needed (cap ${money(cap)})</span></div><div><b>${money(time)}</b><span>Your time at ${money(num(b.rate))}/hr</span></div><div><b>${money(cash+time)}</b><span>All-in cost</span></div><div><b>${price?Math.ceil(cash/(price*3)):"–"}</b><span>Paying users to earn the cash back in 3 months at ${money(price)}/mo</span></div>`;
+ // test data
+ const rows=metrics(c,weeksOf(c.id)),last=rows[rows.length-1];
+ const ch=checks(c,last||{});
+ $("#kpiFig").innerHTML=ch.map(x=>`<div${x.ok===false?' class="bad"':""}><b>${esc(x.v)}</b><span>${esc(x.l)}, target ${esc(x.t)}</span></div>`).join("")+(last?"":`<p class="muted small" style="border:0">Test numbers fill in from the weekly tracker.</p>`);
+ const hits=stopHits(c,rows);
+ $("#stopFig").innerHTML=`<div${end&&days<0?' class="bad"':""}><b>${end?(days>=0?days+" days":"Passed"):"–"}</b><span>${end?"Stop date "+esc(fdate(end)):"No start date"}</span></div><div${last&&last.cs>=cap?' class="bad"':""}><b>${money(last?last.cs:0)}</b><span>Spent of ${money(cap)} cap</span></div><div><b>${last?last.cpd:0}</b><span>Paying users of ${num(c.stop.minPaid)} needed</span></div><div${last&&isFinite(last.cac)&&last.cac>num(c.stop.cacMult)*price?' class="bad"':""}><b>${last?money(last.cac):"–"}</b><span>CAC, limit ${money(num(c.stop.cacMult)*price)}</span></div>`;
+ const al=hits.length?`<div class="alert">Stop rule triggered<ul>${hits.map(h=>`<li>${esc(h)}</li>`).join("")}</ul></div>`:(last?`<p class="good">No stop rule triggered yet.</p>`:"");
+ $("#stopOut").innerHTML=al;$("#wkAlert").innerHTML=al;
+ // table
+ const k=c.kpi;
+ $("#wkTable").innerHTML=rows.length?`<table><thead><tr><th>Week</th><th class="num">Spend</th><th class="num">Signups</th><th class="num">Trials</th><th class="num">Paid</th><th class="num">Churn</th><th class="num">Cost / signup</th><th class="num">Trial to paid</th><th class="num">CAC</th><th class="num">Payback</th><th class="num">Retention</th><th>Note</th><th></th></tr></thead><tbody>${rows.map(r=>{const w=r.w;
+ const bad=(cond)=>cond?' bad':'';
+ return `<tr><td>${esc(w.n)}${w.date?`<div class="muted small">${esc(fdate(pdate(w.date)||new Date()))}</div>`:""}</td><td class="num">${money(num(w.spend))}</td><td class="num">${num(w.signups)}</td><td class="num">${num(w.trials)}</td><td class="num">${num(w.paid)}</td><td class="num">${num(w.churn)}</td>
+ <td class="num${bad(isFinite(r.cps)&&r.cps>num(k.cps))}">${money(r.cps)}</td><td class="num${bad(isFinite(r.conv)&&r.conv*100<num(k.trialMin))}">${pct(r.conv)}</td><td class="num${bad(isFinite(r.cac)&&r.cac>num(c.stop.cacMult)*num(k.price))}">${money(r.cac)}</td><td class="num${bad(isFinite(r.payback)&&r.payback>num(k.payback))}">${isFinite(r.payback)?r.payback.toFixed(1)+" mo":"–"}</td><td class="num${bad(isFinite(r.ret)&&r.cch>0&&r.ret*100<num(k.renew))}">${pct(r.ret)}</td><td>${esc(w.note)}</td>
+ <td><div class="acts" style="flex-wrap:nowrap"><button type="button" data-ew="${esc(w.id)}">Edit</button><button type="button" class="dang" data-dw="${esc(w.id)}">Delete</button></div></td></tr>`}).join("")}</tbody></table>`:`<p class="muted">No weeks yet. Add week 1 when the test starts.</p>`;
+}
+
+/* ---------- edits and saving ---------- */
+function edit(path,val){
+ const c=curC();if(!c||!db)return;
+ setp(c,path,val);
+ if(pendId!==curId){pend={};pendId=curId}
+ setp(pend,path,val);lastJSON=JSON.stringify(c);
+ clearTimeout(timer);timer=setTimeout(flush,600);
+ if(/^channels\.\w+\.state$/.test(path)||/^fit\.\w+\.excluded$/.test(path))renderFit();
+ if(path==="links"){$("#linkOut").innerHTML=String(val).split("\n").map(l=>{const p=l.split("|");const u=safeUrl(p[p.length-1]);return u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(p.length>1?p[0].trim():u)}</a>`:""}).join("")}
+ refresh();
+}
+async function flush(){
+ clearTimeout(timer);
+ if(busy){timer=setTimeout(flush,300);return}
+ if(!pendId||!Object.keys(pend).length)return;
+ const p=pend,id=pendId;pend={};busy=true;status("Saving");
+ try{await db.doc("candidates/"+id).update(p);status("Saved")}
+ catch(e){merge(p,pend);pend=p;pendId=id;status("Not saved: "+(e?.message||e?.code||"error"),true);if(e?.code==="invalid_argument")canWrite=false}
+ busy=false;
+}
+document.addEventListener("input",e=>{const k=e.target.dataset?.k;if(!k||e.target.type==="radio"||e.target.type==="checkbox")return;edit(k,e.target.type==="number"?(e.target.value===""?"":num(e.target.value)):e.target.value)});
+document.addEventListener("change",e=>{const t=e.target,k=t.dataset?.k;if(!k)return;
+ if(t.type==="radio"){if(t.checked)edit(k,t.value)}else if(t.type==="checkbox")edit(k,t.checked);
+ else if(t.tagName==="SELECT"&&/^fit\./.test(k))edit(k,num(t.value))});
+document.addEventListener("click",async e=>{
+ const go=e.target.closest("[data-go]");if(go){e.preventDefault();document.getElementById(go.dataset.go)?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});return}
+ const ew=e.target.closest("[data-ew]");if(ew){const w=W.find(x=>x.id===ew.dataset.ew);if(w){editWeek=w.id;["n","date","spend","signups","trials","paid","churn","note"].forEach(f=>$("#wk-"+f).value=w[f]??"");$("#wkTitle").textContent="Edit week "+w.n;$("#wkCancel").hidden=false;$("#wkf").scrollIntoView({block:"center"})}return}
+ const dw=e.target.closest("[data-dw]");if(dw){if(dw.dataset.armed){try{await db.doc("weeks/"+dw.dataset.dw).delete();status("Week deleted")}catch(err){status("Not deleted: "+(err?.message||err?.code),true)}}else{dw.dataset.armed=1;dw.textContent="Confirm";setTimeout(()=>{if(dw.isConnected){delete dw.dataset.armed;dw.textContent="Delete"}},4000)}return}
+ if(e.target.id==="wkCancel"){resetWeekForm();return}
+ if(e.target.id==="delC"){const b=e.target;if(b.dataset.armed){const id=curId;try{for(const w of weeksOf(id))await db.doc("weeks/"+w.id).delete();await db.doc("candidates/"+id).delete();location.hash=""}catch(err){status("Not deleted: "+(err?.message||err?.code),true)}}else{b.dataset.armed=1;b.textContent="Confirm: delete candidate and its weeks";setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent="Delete this candidate"}},5000)}}
+});
+document.addEventListener("submit",async e=>{
+ if(e.target.id!=="wkf")return;e.preventDefault();if(!db||!curId)return;
+ const d={cid:curId};["n","spend","signups","trials","paid","churn"].forEach(f=>d[f]=num($("#wk-"+f).value));d.date=$("#wk-date").value;d.note=$("#wk-note").value.trim();
+ const btn=$("#wkSave");btn.disabled=true;
+ try{if(editWeek){const old=W.find(x=>x.id===editWeek);d.created=old?.created||Date.now();await db.doc("weeks/"+editWeek).set(d)}else{d.created=Date.now();await db.collection("weeks").add(d)}status("Week saved");resetWeekForm(d.n+1)}
+ catch(err){status("Not saved: "+(err?.message||err?.code||"error"),true)}
+ btn.disabled=false;
+});
+function resetWeekForm(next){
+ const f=$("#wkf");if(!f)return;f.reset();editWeek=null;
+ const ws=weeksOf(curId);$("#wk-n").value=next||(ws.length?num(ws[ws.length-1].n)+1:1);
+ $("#wk-date").value=today();$("#wkTitle").textContent="Add a week";$("#wkCancel").hidden=true;
+}
+
+/* ---------- analyse an idea ---------- */
+let sample=null,sLimits=null,IDEAS=[],shownIdea=null,searching=null;
+const CHKEYS=CH.map(c=>c[0]);
+const clip=(v,n)=>String(v??"").replace(/\s+/g," ").trim().slice(0,n);
+const f15=v=>Math.min(5,Math.max(1,Math.round(num(v))||3));
+const VERD={build:"Worth testing",maybe:"Maybe: needs a sharper angle",skip:"Skip for now"};
+function cleanIdea(o){
+ if(!o||typeof o!=="object")return null;
+ const comps=(Array.isArray(o.comparables)?o.comparables:[]).filter(r=>r&&r.name).slice(0,10).map(r=>({name:clip(r.name,80),url:safeUrl(r.url),what:clip(r.what,300),revenue:clip(r.revenue,160),confidence:["verified","estimated","none"].includes(r.confidence)?r.confidence:"none",sourceUrl:safeUrl(r.sourceUrl),sourceTitle:clip(r.sourceTitle,140),channels:Array.isArray(r.channels)?[...new Set(r.channels.filter(k=>CHKEYS.includes(k)))]:[]}));
+ comps.forEach(c=>{if(!c.sourceUrl&&c.confidence==="verified")c.confidence="estimated"});
+ const gaps=(Array.isArray(o.channelGaps)?o.channelGaps:[]).filter(g=>g&&CHKEYS.includes(g.channel)).slice(0,12).map(g=>({channel:g.channel,why:clip(g.why,300),diff:f15(g.ease),auto:f15(g.automatable),cost:f15(g.lowCost)}));
+ return {title:clip(o.title,60)||"Untitled idea",verdict:["build","maybe","skip"].includes(o.verdict)?o.verdict:"maybe",verdictWhy:clip(o.verdictWhy,500),summary:clip(o.summary,800),comparables:comps,channelGaps:gaps,opportunities:(Array.isArray(o.opportunities)?o.opportunities:[]).slice(0,6).map(x=>clip(x,300)),risks:(Array.isArray(o.risks)?o.risks:[]).slice(0,6).map(x=>clip(x,300)),firstTest:clip(o.firstTest,500)};
+}
+function renderFind(){
+ const out=$("#findOut"),msg=$("#findMsg");if(!out)return;
+ const go=$("#ff-go"),past=$("#ff-past");
+ if(!sample){if(go)go.disabled=true;msg.textContent="Analysis is not available in this view. Open the page on claude.ai while signed in.";}
+ else if(!searching){go.disabled=!db;msg.textContent=sLimits&&sLimits.webSearch===false?"Web search is off for this account, so answers come from Claude's memory and every figure is marked estimated.":""}
+ if(past){past.hidden=IDEAS.length<2;past.innerHTML=IDEAS.map(x=>`<option value="${esc(x.id)}"${x.id===shownIdea?" selected":""}>${esc(x.title)}, ${esc(new Date(x.at).toLocaleDateString("en-US",{month:"short",day:"numeric"}))}</option>`).join("")}
+ if(searching)return;
+ const x=IDEAS.find(i=>i.id===shownIdea);if(!x){out.innerHTML="";return}
+ if(x.status==="failed"){out.innerHTML=`<div class="verdict skip"><p class="muted small" style="margin:0">${esc(x.idea)}</p><div class="v" style="margin-top:8px;font-size:24px">This analysis did not finish</div><p>${esc(x.error)}</p><div class="acts" style="margin-top:14px"><button type="button" class="dang" id="delIdea">Delete</button></div></div>`;return}
+ const n=x.comparables.length||1,gapSet=new Map(x.channelGaps.map(g=>[g.channel,g]));
+ const have=x.candidateId&&C.get(x.candidateId);
+ const rows=CH.map(([k,l])=>{const used=x.comparables.filter(c=>c.channels.includes(k)).length,g=gapSet.get(k);return {k,l,used,g}}).sort((a,b)=>(b.g?1:0)-(a.g?1:0)||(b.g?fitAvg(b.g):0)-(a.g?fitAvg(a.g):0)||b.used-a.used);
+ out.innerHTML=`<div class="verdict ${esc(x.verdict)}"><p class="muted small" style="margin:0">${esc(x.idea)}</p><div class="v" style="margin-top:8px">${esc(VERD[x.verdict])}</div>${x.verdictWhy?`<p>${esc(x.verdictWhy)}</p>`:""}${x.summary?`<p class="muted">${esc(x.summary)}</p>`:""}
+ <div class="acts" style="margin-top:14px">${have?`<a class="pill" style="padding:10px 16px;text-decoration:none" href="#c-${esc(have.id)}">Open candidate</a>`:`<button type="button" class="pri" id="saveIdea"${db&&canWrite?"":" disabled"}>Save as candidate</button>`}<button type="button" class="dang" id="delIdea">Delete analysis</button></div></div>
+ <div class="blk"><h3>Similar apps already making money</h3>${x.comparables.length?`<div class="cmp">${x.comparables.map(c=>`<div><b>${c.url?`<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)}</a>`:esc(c.name)}</b><div class="meta"><span><span class="pill ${esc(c.confidence)}">${esc(CONF[c.confidence])}</span> ${esc(c.revenue||"No revenue found")}</span></div>${c.what?`<p>${esc(c.what)}</p>`:""}${c.sourceUrl?`<p class="small"><a href="${esc(c.sourceUrl)}" target="_blank" rel="noopener">${esc(c.sourceTitle||"Source")}</a></p>`:`<p class="small muted">No source link: treat as estimated</p>`}</div>`).join("")}</div>`:`<p class="muted">No paying comparables found. That is a warning sign: the market may not be validated.</p>`}</div>
+ <div class="blk"><h3>Market opportunity: channel map</h3><p class="muted small" style="margin-bottom:8px">Bars show how many of the ${x.comparables.length} similar apps use each channel. Gaps are open channels, with their fit for you out of 5.</p><div class="cmap">${rows.map(r=>`<div class="cm${r.g?" gap":""}"><span>${esc(r.l)}${STRONG[r.k]?` <span class="tag">strength</span>`:""}</span><div class="tr"><i style="width:${Math.round(r.used/n*100)}%"></i></div><span class="small" style="text-align:right">${r.g?`<b class="g">Gap ${fitAvg(r.g).toFixed(1)}</b>`:r.used+" of "+x.comparables.length}</span>${r.g&&r.g.why?`<div class="why">${esc(r.g.why)}</div>`:""}</div>`).join("")}</div></div>
+ <div class="g2 blk">${x.opportunities.length?`<div><h3>Where we can win</h3><ul class="lst" style="margin-top:10px">${x.opportunities.map(o=>`<li>${esc(o)}</li>`).join("")}</ul></div>`:""}${x.risks.length?`<div><h3>Risks</h3><ul class="lst" style="margin-top:10px">${x.risks.map(o=>`<li>${esc(o)}</li>`).join("")}</ul></div>`:""}</div>
+ ${x.firstTest?`<div class="blk"><h3>First 6-week test</h3><p style="margin-top:8px;max-width:75ch">${esc(x.firstTest)}</p></div>`:""}
+ ${(x.sources||[]).length?`<div class="srcs"><span class="muted">Pages Claude read:</span>${x.sources.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a>`).join("")}</div>`:""}`;
+}
+async function runFind(e){
+ e.preventDefault();if(!sample||searching||!db)return;
+ const idea=$("#ff-q").value.trim();if(!idea){$("#ff-q").focus();return}
+ const n=+$("#ff-n").value||6,ss=$("#ff-ss").checked,web=!(sLimits&&sLimits.webSearch===false);
+ const ctrl=new AbortController();searching=ctrl;$("#ff-go").disabled=true;$("#ff-stop").hidden=false;
+ $("#findMsg").textContent="Waiting for Claude. If a box asks to give this artifact access to Use Claude, click Allow. The analysis then takes one to three minutes; keep this page open.";$("#findOut").innerHTML="";
+ const prompt=`You assess app ideas for a solo founder whose method is: copy an app that has already passed market validation (it has revenue and customers pay), then win on distribution channels the existing apps are missing.
+Idea: ${idea}
+1. Find up to ${n} real apps or software businesses that already make money doing this or something very close. ${ss?"Start with Starter Story (starterstory.com and the @starter_story Instagram account), which publishes founders' revenue, then confirm with other public sources (founder posts, Indie Hackers, press, company sites).":"Use public sources such as founder posts, Starter Story, Indie Hackers, press and company sites."}
+2. For each, note which distribution channels you saw it actually use, using only these keys: ${CHKEYS.join(", ")} (shopify = Shopify App Store or another app marketplace, creators = paid creators or UGC, organic = organic Instagram or TikTok, communities = Facebook groups or forums, seo = SEO or YouTube tutorials, leadmag = free tool lead magnet, ads = paid Meta or TikTok ads, ph = Product Hunt, b2b = sales team).
+3. List the channel gaps: channels these apps barely use that could reach this idea's customers. Cold email has failed for this founder (lands in spam), so never list it. Score each gap 1 to 5 for this founder, 5 best: ease, automatable, lowCost. Founder strengths: paying creators for UGC, making AI image and video content, a jewelry and fashion network. Budget about $1,500 over 6 weeks; time valued at $90 an hour.
+4. Verdict: "build" if the market is clearly validated and there is a real distribution gap that fits; "maybe" if validation or fit is partial; "skip" if nobody is paying or every channel is crowded.
+Rules: never invent numbers, names or URLs. If revenue is not found, set revenue "" and confidence "none". confidence "verified" only when the founder or company states the figure; "estimated" when a third party reports or estimates it.
+Answer with ONLY one JSON object, no other text:
+{"title":"2 to 5 word name for the idea","verdict":"build|maybe|skip","verdictWhy":"2 sentences","summary":"2 to 3 sentences on the market","comparables":[{"name":"","url":"https:// homepage","what":"one sentence","revenue":"figure with period and year, e.g. $40K/month (2025)","confidence":"verified|estimated|none","sourceUrl":"https:// page stating the revenue","sourceTitle":"","channels":[]}],"channelGaps":[{"channel":"key","why":"one sentence","ease":3,"automatable":3,"lowCost":3}],"opportunities":["up to 4 short points on how to win"],"risks":["up to 4 short points"],"firstTest":"2 sentences: what to test in 6 weeks and the signal that says go"}`;
+ let text="",stage="search";
+ const parse=t=>{t=String(t||"").replace(/```(?:json)?/gi,"");const a=t.indexOf("{"),b=t.lastIndexOf("}");if(a<0||b<=a)return null;try{return JSON.parse(t.slice(a,b+1))}catch(e){return null}};
+ try{
+  const r=await sample(prompt,{webSearch:web,modelTier:"default",signal:ctrl.signal,cache:false,onText:({text:t})=>{text=String(t||"");const k=(text.match(/"name"\s*:/g)||[]).length;$("#findMsg").textContent=k?"Writing the analysis: "+k+" similar app"+(k===1?"":"s")+" found so far.":"Searching the web and reading sources. This usually takes one to three minutes."}});
+  text=String(r.text||text);
+  let o=parse(text);
+  if(!o||!cleanIdea(o)?.comparables){
+   stage="format";$("#findMsg").textContent="Putting the findings into shape.";
+   const fix=`Turn these research notes into ONE JSON object with exactly these keys: title, verdict ("build","maybe" or "skip"), verdictWhy, summary, comparables (array of {name,url,what,revenue,confidence ("verified","estimated","none"),sourceUrl,sourceTitle,channels}), channelGaps (array of {channel,why,ease,automatable,lowCost}), opportunities (array of strings), risks (array of strings), firstTest. Channel keys allowed: ${CHKEYS.join(", ")}. Keep every name, number and URL exactly as written in the notes; never add new ones. Answer with only the JSON.\n\nNotes:\n${text.slice(0,24000)}`;
+   if(typeof sample.json==="function"){try{o=await sample.json(fix,{modelTier:"default",signal:ctrl.signal})}catch(e){if(ctrl.signal.aborted)throw e;o=null}}
+   if(!o){const r2=await sample(fix,{modelTier:"default",signal:ctrl.signal});o=parse(r2.text)}
+  }
+  const x=cleanIdea(o);
+  if(!x)throw {code:"bad_format",message:"The answer could not be read as an analysis."};
+  if(!web)x.comparables.forEach(c=>{if(c.confidence==="verified")c.confidence="estimated"});
+  x.idea=clip(idea,600);x.sources=(r.sources||[]).map(s=>({url:safeUrl(s.url),title:clip(s.title,120)})).filter(s=>s.url).slice(0,30);x.web=web;x.at=Date.now();
+  const ref=db.collection("ideas").doc();await ref.set(x);shownIdea=ref.id;if(!IDEAS.some(i=>i.id===ref.id))IDEAS.unshift({...x,id:ref.id});$("#ff-q").value="";
+ }catch(err){
+  const stopped=err?.name==="AbortError"||err?.code==="aborted"||ctrl.signal.aborted;
+  $("#findMsg").textContent=stopped?"Analysis stopped.":err?.code==="rate_limited"?"Limit reached for now. Try again later.":err?.code==="not_granted"?"Claude was not allowed. Allow access when asked, then try again.":"Analysis failed: "+(err?.message||err?.code||"error")+". The details are saved so it can be fixed.";
+  if(!stopped)try{await db.collection("ideas").add({status:"failed",title:"Failed: "+clip(idea,40),idea:clip(idea,600),error:clip((err?.code||"")+" "+(err?.message||String(err)),500),stage,raw:text.slice(0,8000),web,at:Date.now()})}catch(e){}
+  searching=null;$("#ff-stop").hidden=true;$("#ff-go").disabled=false;return;
+ }
+ searching=null;$("#ff-stop").hidden=true;renderFind();
+}
+async function saveIdea(){
+ const x=IDEAS.find(i=>i.id===shownIdea);if(!x||!db)return;
+ const rank={verified:3,estimated:2,none:1},best=[...x.comparables].sort((a,b)=>rank[b.confidence]-rank[a.confidence])[0];
+ const c=blank();c.name=x.title;c.category=x.idea;c.created=Date.now();
+ if(best){c.revenue=x.comparables.filter(k=>k.revenue).map(k=>k.name+": "+k.revenue).join("; ");c.revConf=best.confidence;c.source=best.sourceUrl}
+ c.notes=[VERD[x.verdict]+". "+x.verdictWhy,x.summary,"From Analyse an idea on "+fdate(new Date(x.at))+". Check sources before relying on revenue figures."].filter(Boolean).join("\n");
+ c.watch=x.comparables.map(k=>k.name).join("\n");
+ c.links=x.comparables.filter(k=>k.sourceUrl).map(k=>k.name+" revenue | "+k.sourceUrl).join("\n");
+ x.comparables.forEach(k=>k.channels.forEach(ch=>{c.channels[ch].state="used";c.channels[ch].note="Used by "+x.comparables.filter(z=>z.channels.includes(ch)).map(z=>z.name).join(", ")}));
+ x.channelGaps.forEach(g=>{c.channels[g.channel].state="gap";c.channels[g.channel].note=g.why;c.fit[g.channel]={diff:g.diff,auto:g.auto,cost:g.cost,note:"Claude's first-pass score",excluded:g.channel==="cold"}});
+ c.budget.win=[...x.opportunities.map(o=>"- "+o),x.firstTest&&"First test: "+x.firstTest].filter(Boolean).join("\n");
+ c.steps={s1:x.comparables.some(k=>k.confidence!=="none")?"done":"doing",s2:"done",s3:"doing",s4:"todo",s5:"todo",s6:"todo"};
+ const id=(x.title.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,30)||"idea")+"-"+Math.random().toString(36).slice(2,6);
+ try{await db.doc("candidates/"+id).set(c);await db.doc("ideas/"+x.id).update({candidateId:id});location.hash="c-"+id}catch(err){status("Not saved: "+(err?.message||err?.code||"error"),true)}
+}
+document.addEventListener("submit",e=>{if(e.target.id==="ff")runFind(e)});
+document.addEventListener("change",e=>{if(e.target.id==="ff-past"){shownIdea=e.target.value;renderFind()}});
+document.addEventListener("click",e=>{
+ if(e.target.id==="ff-stop")searching?.abort();
+ if(e.target.id==="saveIdea"){e.target.disabled=true;saveIdea()}
+ if(e.target.id==="delIdea"){const b=e.target;if(b.dataset.armed){db.doc("ideas/"+shownIdea).delete().then(()=>{IDEAS=IDEAS.filter(i=>i.id!==shownIdea);shownIdea=IDEAS[0]?.id||null;renderFind()}).catch(err=>status("Not deleted: "+(err?.message||err?.code),true))}else{b.dataset.armed=1;b.textContent="Confirm delete";setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent="Delete analysis"}},4000)}}
+});
+
+/* ---------- routing and data ---------- */
+function route(){
+ flush();
+ const m=/^#c-([A-Za-z0-9-]+)$/.exec(location.hash);
+ if(m){if(m[1]!==curId){renderDetail(m[1]);scrollTo(0,0)}}else{renderList();scrollTo(0,0)}
+}
+addEventListener("hashchange",route);
+addEventListener("claude:export",e=>e.detail?.setRows?.("#cards",[...C.values()].map(c=>({Name:c.name,Website:c.url,Category:c.category,Revenue:c.revenue,Confidence:CONF[c.revConf],Score:score(c).total,...Object.fromEntries(STEPS.map((s,i)=>["Step "+(i+1),ST[c.steps["s"+(i+1)]]]))}))));
+
+function onData(){
+ if(!cLoaded)return;
+ const m=/^#c-([A-Za-z0-9-]+)$/.exec(location.hash);
+ if(!m){renderList();return}
+ if(m[1]!==curId){renderDetail(m[1]);return}
+ const c=C.get(curId);if(!c){renderDetail(curId);return}
+ const j=JSON.stringify(c),focus=document.activeElement&&document.activeElement.closest?.("#app")&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+ if(j!==lastJSON&&!focus){const y=scrollY;renderDetail(curId);scrollTo(0,y)}else refresh();
+}
+
+async function start(h){
+ hotData=h||{};
+ window.claude?.hot?.snapshot?.(()=>{const o={wk:{},nf:{}};["wk-n","wk-date","wk-spend","wk-signups","wk-trials","wk-paid","wk-churn","wk-note"].forEach(i=>{const e=document.getElementById(i);if(e)o.wk[i]=e.value});["nf-name","nf-url","nf-cat"].forEach(i=>{const e=document.getElementById(i);if(e)o.nf[i]=e.value});o.ff={};["ff-q","ff-n","ff-ss"].forEach(i=>{const e=document.getElementById(i);if(e)o.ff[i]=e.type==="checkbox"?e.checked:e.value});return o});
+ const to=setTimeout(()=>{if(!cLoaded){$("#app .muted")&&($("#app .muted").textContent="Saved data can't be reached yet. It will appear here once the connection answers.")}},10000);
+ try{db=await window.claude?.use?.("db")}catch(e){db=null}
+ window.claude?.use?.("sample").then(sm=>{sample=sm;return sm?sm.limits():null}).then(l=>{sLimits=l||null;if(!curId)renderFind()}).catch(()=>{sample=null;if(!curId)renderFind()});
+ if(!db){clearTimeout(to);cLoaded=true;renderList();return}
+ db.collection("ideas").onSnapshot(s=>{IDEAS=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>b.at-a.at);if(!shownIdea||!IDEAS.some(x=>x.id===shownIdea))shownIdea=(IDEAS.find(x=>x.status!=="failed")||IDEAS[0])?.id||null;if(!curId&&!searching)renderFind()},()=>{});
+ db.collection("candidates").onSnapshot(s=>{
+  const n=new Map();s.docs.forEach(d=>{const c=fill(d.data());c.id=d.id;n.set(d.id,c)});
+  if(pendId&&n.has(pendId)&&Object.keys(pend).length)merge(n.get(pendId),clone(pend));
+  C=n;if(!s.metadata.fromCache)clearTimeout(to);cLoaded=true;onData();
+ },e=>{clearTimeout(to);cLoaded=true;status("Can't load candidates: "+(e?.message||e?.code),true);onData()});
+ db.collection("weeks").onSnapshot(s=>{W=s.docs.map(d=>({...d.data(),id:d.id}));wLoaded=true;if(cLoaded){if(curId){refresh();const n=$("#wk-n"),sp=$("#wk-spend");if(n&&!editWeek&&sp&&sp.value===""&&document.activeElement!==n){const ws=weeksOf(curId);n.value=ws.length?num(ws[ws.length-1].n)+1:1}}else renderList()}},e=>status("Can't load weeks: "+(e?.message||e?.code),true));
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
